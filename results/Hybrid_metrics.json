@@ -1,0 +1,14 @@
+{
+  "model": "Hybrid",
+  "R2": 0.951478101615271,
+  "MAE": 12.129578907236224,
+  "RMSE": 20.531265255633024,
+  "MAPE": 23.240068591017565,
+  "test_loss": 0.052922431379556656,
+  "best_val_loss": 0.07616930221039632,
+  "best_epoch": 15,
+  "epochs_run": 22,
+  "early_stopped": true,
+  "parameters": 32193,
+  "seconds": 146.34
+}

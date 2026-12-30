@@ -1,0 +1,14 @@
+{
+  "model": "LSTM",
+  "R2": 0.952771605150005,
+  "MAE": 11.38410551075435,
+  "RMSE": 20.25575403209301,
+  "MAPE": 20.493681898865642,
+  "test_loss": 0.05151161551475525,
+  "best_val_loss": 0.06985917396375052,
+  "best_epoch": 16,
+  "epochs_run": 23,
+  "early_stopped": true,
+  "parameters": 20801,
+  "seconds": 226.53
+}

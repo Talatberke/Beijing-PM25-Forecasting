@@ -1,0 +1,5 @@
+CNN tüm doğrulamalar başarılı
+LSTM tüm doğrulamalar başarılı
+GRU tüm doğrulamalar başarılı
+Hybrid tüm doğrulamalar başarılı
+Veri, model şekilleri ve mevcut sonuçlar doğrulandı.

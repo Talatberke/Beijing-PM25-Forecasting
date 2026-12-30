@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+training.log
+visual.log
+
+.checkpoints/
+.layout-check/
+.staged_blobs.json
+*_training.log
+
+.mplcache/
