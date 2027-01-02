@@ -1,14 +1,22 @@
 {
   "model": "LSTM",
-  "R2": 0.952771605150005,
-  "MAE": 11.38410551075435,
-  "RMSE": 20.25575403209301,
-  "MAPE": 20.493681898865642,
-  "test_loss": 0.05151161551475525,
+  "R2": 0.9528086294498785,
+  "MAE": 11.378442926450417,
+  "RMSE": 20.24781281207385,
+  "MAPE": 20.44712269183585,
+  "test_loss": 0.05147123627471032,
   "best_val_loss": 0.06985917396375052,
   "best_epoch": 16,
   "epochs_run": 23,
   "early_stopped": true,
   "parameters": 20801,
-  "seconds": 226.53
+  "seconds": 226.53,
+  "raw_R2": 0.9527716050604813,
+  "raw_MAE": 11.384105493489631,
+  "raw_RMSE": 20.25575405129107,
+  "raw_MAPE": 20.493681904815,
+  "test_loss_raw": 0.051511618469005156,
+  "prediction_negative_count": 10,
+  "prediction_min_raw": -23.962044,
+  "clipping_applied": true
 }

@@ -58,7 +58,8 @@ def architecture():
     save(fig,'05_architectures')
 def evaluation():
     names=['CNN','LSTM','GRU','Hybrid']; labels=['CNN','LSTM','GRU','Hibrit']
-    metrics=pd.DataFrame([json.loads((R/f'{n}_metrics.json').read_text()) for n in names]); metrics.to_csv(R/'comparison.csv',index=False)
+    metrics=pd.DataFrame([json.loads((R/f'{n}_metrics.json').read_text()) for n in names]); baseline=json.loads((R/'Persistence_metrics.json').read_text())
+    pd.concat([pd.DataFrame([baseline]),metrics],ignore_index=True).to_csv(R/'comparison.csv',index=False)
     fig,axs=plt.subplots(2,2,figsize=(10,6.6))
     for n,label,ax in zip(names,labels,axs.flat):
         h=pd.read_csv(R/f'{n}_history.csv'); m=metrics[metrics.model==n].iloc[0]
@@ -72,6 +73,17 @@ def evaluation():
         ax.tick_params(axis='x',labelsize=9); ax.bar_label(bars,labels=[f'{v:.3f}' if k in ['R2','test_loss'] else f'{v:.1f}' if k!='parameters' else f'{v:.0f}' for v in vals],padding=3,fontsize=7)
         ax.set_ylim(0,max(vals)*1.21)
     save(fig,'07_metric_comparison')
+    fig,ax=plt.subplots(figsize=(9,4))
+    labels_all=['Persistence']+labels
+    rmse=[baseline['RMSE']]+metrics['RMSE'].tolist()
+    bars=ax.bar(labels_all,rmse,color=['#7c8795']+colors)
+    ax.bar_label(bars,fmt='%.2f',padding=3)
+    ax.set(title='Son gözlem ile derin ağların karşılaştırılması',
+           ylabel='Test RMSE (µg/m³)',ylim=(0,max(rmse)*1.2))
+    save(fig,'12_baseline_comparison')
+    summary={n:{'negative_count':int(metrics.loc[metrics.model==n,'prediction_negative_count'].iloc[0]),
+                'min_raw':float(metrics.loc[metrics.model==n,'prediction_min_raw'].iloc[0])} for n in names}
+    (R/'negative_prediction_summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
     fig,axs=plt.subplots(2,2,figsize=(11,6.4),sharex=True,sharey=True)
     for n,label,ax,c in zip(names,labels,axs.flat,colors):
         p=pd.read_csv(R/f'{n}_predictions.csv',parse_dates=['timestamp']); p=p[(p.timestamp>='2014-01-01')&(p.timestamp<'2014-01-08')]

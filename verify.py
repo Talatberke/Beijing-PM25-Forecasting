@@ -34,6 +34,10 @@ for name,model_cls in [('CNN',CNN),('LSTM',LSTM),('GRU',GRU),('Hybrid',HybridAtt
     p=pd.read_csv(ROOT/'results'/f'{name}_predictions.csv',parse_dates=['timestamp'])
     assert p.timestamp.tolist()==splits['test'][2].tolist()
     np.testing.assert_array_equal(p.actual,raw.loc[splits['test'][2],'pm2.5'])
+    assert (p.predicted>=0).all()
+    assert np.allclose(p.predicted,np.maximum(p.predicted_raw,0))
+    assert int((p.predicted_raw<0).sum())==m['prediction_negative_count']
+    assert np.isclose(p.predicted_raw.min(),m['prediction_min_raw'],atol=1e-4)
     assert np.isclose(m['R2'],r2_score(p.actual,p.predicted),atol=1e-6)
     assert np.isclose(m['MAE'],mean_absolute_error(p.actual,p.predicted),atol=1e-6)
     assert np.isclose(m['RMSE'],np.sqrt(mean_squared_error(p.actual,p.predicted)),atol=1e-6)
@@ -43,4 +47,14 @@ for name,model_cls in [('CNN',CNN),('LSTM',LSTM),('GRU',GRU),('Hybrid',HybridAtt
     assert int(history.loc[history.val_loss.idxmin(),'epoch'])==m['best_epoch']
     assert np.isclose(history.val_loss.min(),m['best_val_loss'])
     print(name,'tüm doğrulamalar başarılı')
-print('Veri, model şekilleri ve mevcut sonuçlar doğrulandı.')
+baseline=pd.read_csv(ROOT/'results'/'Persistence_predictions.csv',parse_dates=['timestamp'])
+bm=json.loads((ROOT/'results'/'Persistence_metrics.json').read_text())
+assert baseline.timestamp.tolist()==splits['test'][2].tolist()
+np.testing.assert_array_equal(baseline.actual,raw.loc[splits['test'][2],'pm2.5'])
+assert (baseline.predicted>=0).all()
+assert np.isclose(bm['RMSE'],np.sqrt(mean_squared_error(baseline.actual,baseline.predicted)))
+X=splits['test'][0]
+lag=X[:,-1,meta['features'].index('PM25_history')]*meta['input_scale'][0]+meta['input_mean'][0]
+np.testing.assert_allclose(baseline.predicted,lag,atol=1e-4,rtol=1e-5)
+assert bm['RMSE']>json.loads((ROOT/'results'/'LSTM_metrics.json').read_text())['RMSE']
+print('Baseline, fiziksel alt sınır ve model metrikleri doğrulandı.')

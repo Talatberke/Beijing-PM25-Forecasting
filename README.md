@@ -1,6 +1,6 @@
 # Beijing PM2.5 hava kalitesi tahmini
 
-2010–2014 Beijing PM2.5 veri setindeki saatlik ölçümlerle bir saat sonraki PM2.5 konsantrasyonunun (µg/m³) tahmini. Dört PyTorch modeli aynı zaman sıralı bölme ve aynı giriş pencereleriyle karşılaştırılmıştır.
+2010–2014 Beijing PM2.5 veri setindeki saatlik ölçümlerle bir saat sonraki PM2.5 konsantrasyonunun (µg/m³) tahmini. Dört PyTorch modeli ve eğitim gerektirmeyen Persistence (son gözlem) temeli aynı zaman sıralı bölme ve aynı giriş pencereleriyle karşılaştırılmıştır.
 
 ## Veri
 
@@ -28,6 +28,7 @@ python cnn.py
 python lstm.py
 python gru.py
 python hybrid_attention.py
+python baseline.py
 python visualize.py
 ```
 
@@ -40,7 +41,8 @@ python visualize.py
 | `gru.py` | GRU ve son gizli durum |
 | `hybrid_attention.py` | CNN → GRU → zamansal attention → regresyon |
 | `common.py` | Veri hazırlama, ortak eğitim, erken durdurma ve metrikler |
-| `run_all.py` | Eğitim ve görselleri sırasıyla üretir |
+| `baseline.py` | t−1 saatindeki son geçerli PM2.5 ölçümünü t için kullanır |
+| `run_all.py` | Eğitim, baseline ve görselleri sırasıyla üretir |
 | `visualize.py` | Veri, mimari, loss, tahmin, metrik ve attention grafikleri |
 | `verify.py` | Veri bölme, model şekilleri ve kayıtlı metriklerin doğrulanması |
 | `data/` | Kaynak CSV ve veri atfı |
@@ -49,7 +51,7 @@ python visualize.py
 | `models/` | En iyi doğrulama epoch'unda kaydedilen PyTorch ağırlıkları |
 | `report/` | Final raporu |
 
-R², MAE, RMSE, MAPE ve standartlaştırılmış hedef üzerinde test MSE karşılaştırılmıştır. MAPE'nin paydası sıfır olan gerçek hedefler yalnızca MAPE hesabından çıkarılır.
+R², MAE, RMSE, MAPE ve standartlaştırılmış hedef üzerinde test MSE karşılaştırılmıştır. Tahminler orijinal µg/m³ ölçeğine döndürüldükten sonra fiziksel alt sınır olan 0 µg/m³'e kırpılır (`max(0, tahmin)`). `predicted_raw` ham çıktıyı, `predicted` kırpılmış çıktıyı saklar. Güncel ölçütler kırpılmış tahminler üzerinden, `raw_` ölçütler ham tahminler üzerinden hesaplanır; negatif sayıları ve minimumlar da kaydedilir. MAPE'nin paydası sıfır olan gerçek hedefler yalnızca MAPE hesabından çıkarılır.
 
 ## Yeniden üretilebilirlik
 
@@ -61,14 +63,19 @@ Rastgelelik tohumu 42; CPU (CNN ve LSTM: 3 thread; GRU ve hibrit: 1 thread), PyT
 
 | Model | R² ↑ | MAE ↓ (µg/m³) | RMSE ↓ (µg/m³) | MAPE ↓ (%) | Test loss (MSE) ↓ |
 |---|---:|---:|---:|---:|---:|
-| CNN | 0,9474 | 12,51 | 21,37 | 24,43 | 0,05733 |
-| LSTM | **0,9528** | **11,38** | **20,26** | **20,49** | **0,05151** |
-| GRU | 0,9516 | 11,54 | 20,51 | 21,18 | 0,05279 |
-| CNN–GRU–Attention | 0,9515 | 12,13 | 20,53 | 23,24 | 0,05292 |
+| Persistence | 0,9440 | 11,96 | 22,05 | 20,33 | 0,06107 |
+| CNN | 0,9474 | 12,50 | 21,37 | 24,39 | 0,05733 |
+| LSTM | **0,9528** | **11,38** | **20,25** | **20,45** | **0,05147** |
+| GRU | 0,9518 | 11,52 | 20,47 | 20,98 | 0,05259 |
+| CNN–GRU–Attention | 0,9515 | 12,13 | 20,53 | 23,22 | 0,05289 |
 
-LSTM, bu deneyin test döneminde en düşük hatayı verdi. Hibrit ağ CNN'den daha düşük RMSE elde etti; ancak LSTM'yi geçmedi. Sonuçlar yalnızca tanımlanan tek saatlik tahmin, veri bölmesi ve hiperparametreler için geçerlidir.
+Persistence RMSE = 22,0542 µg/m³, LSTM ham RMSE = 20,2558 µg/m³; ham RMSE bazındaki göreli iyileşme **%8,15** (bir ondalıkta **%8,2**). Kırpma sonrasındaki kesin metrikler `results/*_metrics.json` ve `results/comparison.csv` içindedir. LSTM, bu deneyin test döneminde en düşük RMSE'yi verdi. Hibrit ağ CNN'den daha düşük RMSE elde etti; ancak LSTM'yi geçmedi. Sonuçlar yalnızca tanımlanan tek saatlik tahmin, veri bölmesi ve hiperparametreler için geçerlidir.
 
 ![Dört modelin sonuçları](figures/07_metric_comparison.png)
+
+![Baseline ve dört modelin RMSE karşılaştırması](figures/12_baseline_comparison.png)
+
+**Fiziksel geçerlilik:** Ham test tahminlerinin CNN'de 15'i (en düşük −4,31), LSTM'de 10'u (−23,96), GRU'da 34'ü (−54,26) ve hibritte 7'si (−20,24) negatiftir. Sıfıra kırpma bu sonuçları fiziksel olarak geçerli aralığa taşır, ancak modelin ham hata dağılımını gizlememek için ayrı sütunda korunur.
 
 - [Final raporu (PDF)](report/Beijing_PM25_Rapor.pdf)
 - [Düzenlenebilir Word raporu (DOCX)](report/Beijing_PM25_Rapor.docx)

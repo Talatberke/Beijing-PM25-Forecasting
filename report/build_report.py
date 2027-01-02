@@ -22,6 +22,8 @@ R=ROOT/'results'; F=ROOT/'figures'; OUT=ROOT/'report'
 names=['CNN','LSTM','GRU','Hybrid']
 data=json.loads((R/'data_summary.json').read_text())
 M={n:json.loads((R/f'{n}_metrics.json').read_text()) for n in names}
+baseline=json.loads((R/'Persistence_metrics.json').read_text())
+improvement=100*(baseline['raw_RMSE']-M['LSTM']['raw_RMSE'])/baseline['raw_RMSE']
 pretty=lambda n:'Hibrit' if n=='Hybrid' else n
 best=min(names,key=lambda n:M[n]['RMSE'])
 bestmae=min(names,key=lambda n:M[n]['MAE'])
@@ -50,7 +52,7 @@ pages.append(('cover',[
  P('Veri Bilimi ve Analitiği Bölümü | Derin Öğrenme Final Projesi'),
  H(title),P(subtitle),P('Talha Berke Durğut  •  Ders sorumlusu: Orkun Teke'),P('2026–2027 Güz Dönemi'),
  H('Öz'),
- P(f"Bu çalışmada Beijing’de 2010–2014 yılları arasındaki saatlik PM2.5 ve meteoroloji kayıtları kullanılarak bir sonraki saatin PM2.5 konsantrasyonu tahmin edilmiştir. 43.824 satırlık orijinal veriden 23.417 eğitim, 8.558 doğrulama ve 8.491 test penceresi oluşturulmuştur. CNN, LSTM ve GRU modelleri ile CNN, GRU ve zamansal attention katmanlarını birleştiren hibrit ağ aynı veri üzerinde PyTorch ile eğitilmiştir. Durdurma ve ağırlık seçimi doğrulama kaybına göre yapılmıştır. 2014 test döneminde en düşük RMSE {pretty(best)} modelinde {fmt(M[best]['RMSE'])} µg/m³, en düşük MAE {pretty(bestmae)} modelinde {fmt(M[bestmae]['MAE'])} µg/m³ olarak ölçülmüştür. Hibrit modelin R² değeri {fmt(h['R2'],4)}, RMSE değeri {fmt(h['RMSE'])} µg/m³ olmuştur. {comparison}"),
+ P(f"Bu çalışmada Beijing’de 2010–2014 yılları arasındaki saatlik PM2.5 ve meteoroloji kayıtları kullanılarak bir sonraki saatin PM2.5 konsantrasyonu tahmin edilmiştir. 43.824 satırlık orijinal veriden 23.417 eğitim, 8.558 doğrulama ve 8.491 test penceresi oluşturulmuştur. CNN, LSTM ve GRU modelleri ile CNN, GRU ve zamansal attention katmanlarını birleştiren hibrit ağ aynı veri üzerinde PyTorch ile eğitilmiştir. Durdurma ve ağırlık seçimi doğrulama kaybına göre yapılmıştır. 2014 test döneminde en düşük RMSE {pretty(best)} modelinde {fmt(M[best]['RMSE'])} µg/m³, en düşük MAE {pretty(bestmae)} modelinde {fmt(M[bestmae]['MAE'])} µg/m³ olarak ölçülmüştür. Hibrit modelin R² değeri {fmt(h['R2'],4)}, RMSE değeri {fmt(h['RMSE'])} µg/m³ olmuştur. Persistence tahmininin RMSE'si {fmt(baseline['RMSE'])} µg/m³ olup LSTM'nin ham RMSE iyileşmesi %{fmt(improvement,1)}'dir. Modellerin fiziksel olarak geçersiz negatif çıktıları sıfıra kırpılarak değerlendirilmiştir. {comparison}"),
  P('Anahtar kelimeler: PM2.5, zaman serisi, PyTorch, CNN, GRU, zamansal dikkat, hava kalitesi.'),
  H('İçindekiler'),
  T([['Bölüm','Sayfa'],['1. Problem tanımı','2'],['2. Literatür taraması','3'],['3. Veri seti ve keşif','4–5'],['4. Ön işleme ve özellik mühendisliği','6'],['5. Pencereleme ve veri bölme','7'],['6. Mimari ve attention','8–9'],['7. Eğitim ve model değerlendirmesi','10–12'],['8. Sonuç, kod listesi, kaynakça','13–14']])]))
@@ -131,9 +133,16 @@ pages.append(('7.1. Değerlendirme ölçütleri ve sonuçlar',[
  P('Metrikler 2014 yılına ait aynı 8.491 test penceresinde hesaplanmıştır. yᵢ gerçek, ŷᵢ model tahmini, ȳ test ortalaması ve n geçerli pencere sayısıdır. MAE ve RMSE’nin birimi µg/m³; MAPE yüzde, R² ise birimsizdir.'),
  P('MAE = Σ|yᵢ − ŷᵢ| / n     ;     RMSE = √[Σ(yᵢ − ŷᵢ)² / n]'),
  P('R² = 1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²'),
- P('MAPE = 100 × ortalama(|(yᵢ − ŷᵢ) / yᵢ|), yᵢ ≠ 0. Sıfır hedefler diğer ölçütlerde korunur. Test pencerelerinde sıfır hedef yoktur. Test loss, standartlaştırılmış hedefte ortalama kare hatadır. R² için yüksek; diğer ölçütler için düşük değer iyidir.'),
+ P('MAPE = 100 × ortalama(|(yᵢ − ŷᵢ) / yᵢ|), yᵢ ≠ 0. Sıfır hedefler diğer ölçütlerde korunur. Test pencerelerinde sıfır hedef yoktur. Test loss, standartlaştırılmış hedefte ortalama kare hatadır. Negatif çıktılar orijinal ölçekte sıfıra kırpılmıştır; ham tahminler ve metrikler ayrıca saklanmıştır.'),
  T([['Model','R²','MAE','RMSE','MAPE (%)','Test MSE'],*[ [pretty(n),fmt(M[n]['R2'],4),fmt(M[n]['MAE']),fmt(M[n]['RMSE']),fmt(M[n]['MAPE']),fmt(M[n]['test_loss'],4)] for n in names]]),
  G('07_metric_comparison','Şekil 8. Test ölçütleri ve ağların parametre sayıları.',240),
+ H('7.1.1. Persistence karşılaştırması ve fiziksel geçerlilik'),
+ P('Eğitim gerektirmeyen Persistence yönteminde hedef t için t−1 saatindeki PM2.5 giriş değeri tahmin edilir. Dört ağla aynı 8.491 test zaman damgasında değerlendirilir; girişte en fazla üç saatlik eksik değerin ileri taşınmasına izin veren ortak veri hazırlama stratejisi aynen korunur.'),
+ T([['Yöntem','RMSE (µg/m³)'],['Persistence',fmt(baseline['RMSE'])],*[ [pretty(n),fmt(M[n]['RMSE'])] for n in names]]),
+ G('12_baseline_comparison','Şekil 8a. Persistence yöntemiyle dört ağın RMSE karşılaştırması.',190),
+ P(f"LSTM'nin ham RMSE değeri {fmt(M['LSTM']['raw_RMSE'],4)} µg/m³ ve Persistence RMSE değeri {fmt(baseline['raw_RMSE'],4)} µg/m³'tür. Ham RMSE üzerinden (baseline − LSTM) / baseline × 100 = %{fmt(improvement,1)} iyileşme görülmüştür. İyileşme, kırpma öncesi ağ çıktıları ile hesaplandığından kırpma kaynaklı değişim ayrı tutulmuştur."),
+ T([['Model','Negatif ham tahmin sayısı','En düşük ham tahmin (µg/m³)'],*[ [pretty(n),str(M[n]['prediction_negative_count']),fmt(M[n]['prediction_min_raw'])] for n in names]]),
+ P('PM2.5 konsantrasyonu negatif olamayacağı için tahminler µg/m³ birimine geri çevrildikten sonra max(0, tahmin) ile sıfıra sınırlandırılmıştır. predicted_raw sütunu ham ağırlık çıktısını, predicted ise fiziksel olarak geçerli kırpılmış değeri saklar. Tablo ve karşılaştırma metrikleri kırpılmış değerlerle yeniden hesaplanmıştır; ham tahminlerin RMSE dahil ölçütleri JSON dosyalarında korunmuştur. Bu son işlem eğitim veya mimarileri değiştirmez ve tek başına olasılıksal kalibrasyon sağlamaz.'),
  P(f"RMSE’ye göre en iyi model {pretty(best)} ({fmt(M[best]['RMSE'])} µg/m³), MAE’ye göre {pretty(bestmae)} ({fmt(M[bestmae]['MAE'])} µg/m³), MAPE’ye göre {pretty(bestmape)} (%{fmt(M[bestmape]['MAPE'])}) olmuştur. {comparison}RMSE büyük hatalara daha duyarlıyken MAE tipik mutlak sapmayı, MAPE ise düşük gerçek değerlerdeki göreli hatayı vurgular. Ölçütler aynı sıralamayı vermek zorunda değildir.")]))
 pages.append(('7.2. Tahminlerin görsel analizi',[
  G('08_forecasts','Şekil 9. Test döneminin ilk haftasında gerçek değerler ve saatlik tahminler.',250),
@@ -146,7 +155,7 @@ pages.append(('8. Sonuç ve sınırlılıklar',[
  P('Dört modelin de eğitim kaybı ile doğrulama kaybı birlikte incelenmiştir. CNN’de seçilen epoch sonrasında eğitim kaybı düşse bile doğrulama kaybının dalgalanması, daha fazla eğitimin genelleme hatasını artırabileceğine işaret etmiştir. En iyi doğrulama ağırlıklarının geri yüklenmesi bu riskin azaltılmasını sağlamıştır. Yeterli öğrenme ve genelleme hakkında kesin hüküm için farklı yıllar, birden çok rastgele tohum ve ayrı hiperparametre deneyleri gereklidir.'),
  P('Veri, tek bir tarihsel istasyon serisiyle sınırlıdır. Ölçülmeyen emisyonlar, trafik, farklı istasyonlar ve güncel koşullar kapsanmamıştır. Uzun ölçüm boşlukları dışlandığı için modelin bu saatlerdeki performansı bilinmemektedir. 2014 dışında bağımsız yeni bir test dönemi yoktur. Çalışma gerçek zamanlı hava kalitesi uyarı sistemi değildir.'),
  H('Sonraki adımlar'),
- P('24 saat ile 48 ve 72 saatlik pencereleri doğrulama döneminde sınamak, attention’sız CNN–GRU ile ablation yapmak ve basit son gözlem tahminini ek karşılaştırma olarak kullanmak yararlı olur. Farklı tohumlarla tekrarlı deneyler küçük hata farklarının kararlı olup olmadığını gösterebilir.')]))
+ P('24 saat ile 48 ve 72 saatlik pencereleri doğrulama döneminde sınamak, attention’sız CNN–GRU ile ablation yapmak ve negatif çıktı üretmeyen çıkış fonksiyonlarını karşılaştırmak yararlı olur. Farklı tohumlarla tekrarlı deneyler küçük hata farklarının kararlı olup olmadığını gösterebilir.')]))
 pages.append(('Kod listesi ve kaynakça',[
  T([['Dosya / klasör','İşlev'],['common.py','Veri hazırlama, eğitim, Early Stopping, metrik'],['cnn.py / lstm.py / gru.py','Üç klasik model'],['hybrid_attention.py','CNN–GRU–Attention'],['run_all.py / visualize.py','Deney sırası ve grafikler'],['data/ / results/','Kaynak veri, eğitim geçmişleri, tahminler, metrikler'],['figures/ / models/','Grafikler ve en iyi ağırlıklar'],['report/','Rapor ve üretim kodu']]),
  H('Kaynakça'),
@@ -154,7 +163,7 @@ pages.append(('Kod listesi ve kaynakça',[
  P('[2] Huang, C.-J., & Kuo, P.-H. (2018). A Deep CNN-LSTM Model for Particulate Matter (PM2.5) Forecasting in Smart Cities. Sensors, 18(7), 2220. https://doi.org/10.3390/s18072220'),
  P('[3] Li, S., Xie, G., Ren, J., Guo, L., Yang, Y., & Xu, X. (2020). Urban PM2.5 Concentration Prediction via Attention-Based CNN–LSTM. Applied Sciences, 10(6), 1953. https://doi.org/10.3390/app10061953'),
  P('[4] Bekkar, A., Hssina, B., Douzi, S., & Douzi, K. (2021). Air-pollution prediction in smart city, deep learning approach. Journal of Big Data, 8, 161. https://doi.org/10.1186/s40537-021-00548-1'),
- P('[5] Cui, B., Liu, M., Liu, X., Li, S., Jin, Z., & Yu, Z. (2023). Deep learning methods for atmospheric PM2.5 prediction: A comparative study of transformer and CNN-LSTM-attention. Atmospheric Pollution Research, 101833. https://doi.org/10.1016/j.apr.2023.101833'),
+ P('[5] Cui, B., Liu, M., Li, S., Jin, Z., Zeng, Y., & Lin, X. (2023). Deep learning methods for atmospheric PM2.5 prediction: A comparative study of transformer and CNN-LSTM-attention. Atmospheric Pollution Research, 101833. https://doi.org/10.1016/j.apr.2023.101833'),
  P('[6] Zhang, Z., & Zhang, S. (2023). Modeling air quality PM2.5 forecasting using deep sparse attention-based transformer networks. International Journal of Environmental Science and Technology, 20, 13535–13550. https://doi.org/10.1007/s13762-023-04900-1'),
  P('Veri erişimi: https://archive.ics.uci.edu/dataset/381/beijing%2Bpm2%2B5%2Bdata'),
  P('Not: Bu projede AI desteği kullanılmıştır. Sonuçlar veri üzerinde çalıştırılan koddan üretilmiştir; literatür kaynakları DOI bağlantılarıyla verilmiştir.')]))
