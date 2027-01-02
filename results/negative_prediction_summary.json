@@ -1,0 +1,18 @@
+{
+  "CNN": {
+    "negative_count": 15,
+    "min_raw": -4.3125076
+  },
+  "LSTM": {
+    "negative_count": 10,
+    "min_raw": -23.962044
+  },
+  "GRU": {
+    "negative_count": 34,
+    "min_raw": -54.259514
+  },
+  "Hybrid": {
+    "negative_count": 7,
+    "min_raw": -20.238564
+  }
+}
