@@ -56,6 +56,28 @@ def prepare():
             'last_target':{k:str(v[2][-1]) for k,v in splits.items()}}
     return splits,ysc,meta
 
+def score_predictions(actual, raw_predictions, target_scale):
+    """Ham ve fiziksel alt sınır uygulanmış tahminleri ayrı değerlendirme."""
+    actual=np.asarray(actual,dtype=float).ravel()
+    raw=np.asarray(raw_predictions,dtype=float).ravel()
+    assert len(actual)==len(raw) and np.isfinite(actual).all() and np.isfinite(raw).all()
+    clipped=np.maximum(raw,0.0)
+    def calc(pred):
+        valid=actual!=0
+        mse=float(mean_squared_error(actual,pred))
+        return {'R2':float(r2_score(actual,pred)),
+                'MAE':float(mean_absolute_error(actual,pred)),
+                'RMSE':float(np.sqrt(mse)),
+                'MAPE':float(np.mean(np.abs((actual[valid]-pred[valid])/actual[valid]))*100),
+                'test_loss':mse/float(target_scale)**2}
+    score=calc(clipped)
+    score.update({f'raw_{k}':v for k,v in calc(raw).items() if k!='test_loss'})
+    score['test_loss_raw']=calc(raw)['test_loss']
+    score['prediction_negative_count']=int((raw<0).sum())
+    score['prediction_min_raw']=float(raw.min())
+    score['clipping_applied']=True
+    return score,clipped
+
 def seed_all(threads=3):
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     torch.set_num_threads(threads)
@@ -122,16 +144,14 @@ def train_model(name, model_cls, args=None):
     pred=sc.inverse_transform(predicted.reshape(-1,1)).ravel()
     # Float32 dönüşümünden bağımsız olarak gerçek hedefleri ham tablodan al.
     actual=load_raw().loc[splits['test'][2],'pm2.5'].to_numpy()
-    nonzero=actual!=0
-    m={'model':name,'R2':float(r2_score(actual,pred)),'MAE':float(mean_absolute_error(actual,pred)),
-       'RMSE':float(np.sqrt(mean_squared_error(actual,pred))),
-       'MAPE':float(np.mean(np.abs((actual[nonzero]-pred[nonzero])/actual[nonzero]))*100),
-       'test_loss':float(np.mean((predicted-ytest)**2)), 'best_val_loss':best,
+    pred_raw=pred.copy()
+    score,pred=score_predictions(actual,pred_raw,float(sc.scale_[0]))
+    m={'model':name,**score,'best_val_loss':best,
        'best_epoch':best_epoch,'epochs_run':len(history),'early_stopped':stale>=opts.patience,
        'parameters':sum(p.numel() for p in model.parameters() if p.requires_grad),
        'seconds':round(time.time()-start,2)}
     pd.DataFrame(history).to_csv(root/f'{name}_history.csv',index=False)
-    pd.DataFrame({'timestamp':splits['test'][2],'actual':actual,'predicted':pred}).to_csv(root/f'{name}_predictions.csv',index=False)
+    pd.DataFrame({'timestamp':splits['test'][2],'actual':actual,'predicted':pred,'predicted_raw':pred_raw}).to_csv(root/f'{name}_predictions.csv',index=False)
     (root/f'{name}_metrics.json').write_text(json.dumps(m,indent=2),encoding='utf-8')
     if attention: np.save(root/f'{name}_attention.npy',np.concatenate(attention))
     torch.save(best_state,ROOT/'models'/f'{name}.pt')
