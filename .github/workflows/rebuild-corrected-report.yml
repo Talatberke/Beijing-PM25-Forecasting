@@ -28,13 +28,13 @@ jobs:
       - name: Recompute baseline, figures, and full reports
         run: |
           python baseline.py
-          python verify.py
+          python verify.py | tee results/verification.txt
           python visualize.py
           python report/build_report.py
       - name: Commit generated deliverables
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/comparison.csv results/Persistence_metrics.json results/Persistence_predictions.csv results/negative_prediction_summary.json figures/12_baseline_comparison.png report/Beijing_PM25_Rapor.pdf report/Beijing_PM25_Rapor.docx
+          git add results/comparison.csv results/Persistence_metrics.json results/Persistence_predictions.csv results/negative_prediction_summary.json results/verification.txt figures/*.png report/Beijing_PM25_Rapor.pdf report/Beijing_PM25_Rapor.docx
           git diff --cached --quiet || git commit -m "Rebuild corrected baseline charts and final reports"
           git push
