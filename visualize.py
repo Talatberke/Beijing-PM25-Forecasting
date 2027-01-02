@@ -58,8 +58,8 @@ def architecture():
     save(fig,'05_architectures')
 def evaluation():
     names=['CNN','LSTM','GRU','Hybrid']; labels=['CNN','LSTM','GRU','Hibrit']
-    metrics=pd.DataFrame([json.loads((R/f'{n}_metrics.json').read_text()) for n in names]); metrics.to_csv(R/'comparison.csv',index=False)
-    baseline=json.loads((R/'Persistence_metrics.json').read_text())
+    metrics=pd.DataFrame([json.loads((R/f'{n}_metrics.json').read_text()) for n in names]); baseline=json.loads((R/'Persistence_metrics.json').read_text())
+    pd.concat([pd.DataFrame([baseline]),metrics],ignore_index=True).to_csv(R/'comparison.csv',index=False)
     fig,axs=plt.subplots(2,2,figsize=(10,6.6))
     for n,label,ax in zip(names,labels,axs.flat):
         h=pd.read_csv(R/f'{n}_history.csv'); m=metrics[metrics.model==n].iloc[0]
