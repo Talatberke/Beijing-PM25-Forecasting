@@ -1,0 +1,16 @@
+{
+  "model": "Persistence",
+  "R2": 0.9440125443167331,
+  "MAE": 11.956071134142032,
+  "RMSE": 22.05424464243384,
+  "MAPE": 20.331289965632784,
+  "test_loss": 0.061065053341323054,
+  "raw_R2": 0.9440125443167331,
+  "raw_MAE": 11.956071134142032,
+  "raw_RMSE": 22.05424464243384,
+  "raw_MAPE": 20.331289965632784,
+  "test_loss_raw": 0.061065053341323054,
+  "prediction_negative_count": 0,
+  "prediction_min_raw": 2,
+  "clipping_applied": true
+}
