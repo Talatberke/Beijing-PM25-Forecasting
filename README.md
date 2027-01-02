@@ -64,10 +64,10 @@ Rastgelelik tohumu 42; CPU (CNN ve LSTM: 3 thread; GRU ve hibrit: 1 thread), PyT
 | Model | R² ↑ | MAE ↓ (µg/m³) | RMSE ↓ (µg/m³) | MAPE ↓ (%) | Test loss (MSE) ↓ |
 |---|---:|---:|---:|---:|---:|
 | Persistence | 0,9440 | 11,96 | 22,05 | 20,33 | 0,06107 |
-| CNN | — | — | — | — | — |
-| LSTM | — | — | — | — | — |
-| GRU | — | — | — | — | — |
-| CNN–GRU–Attention | — | — | — | — | — |
+| CNN | 0,9474 | 12,50 | 21,37 | 24,39 | 0,05733 |
+| LSTM | **0,9528** | **11,38** | **20,25** | **20,45** | **0,05147** |
+| GRU | 0,9518 | 11,52 | 20,47 | 20,98 | 0,05259 |
+| CNN–GRU–Attention | 0,9515 | 12,13 | 20,53 | 23,22 | 0,05289 |
 
 Persistence RMSE = 22,0542 µg/m³, LSTM ham RMSE = 20,2558 µg/m³; ham RMSE bazındaki göreli iyileşme **%8,15** (bir ondalıkta **%8,2**). Kırpma sonrasındaki kesin metrikler `results/*_metrics.json` ve `results/comparison.csv` içindedir. LSTM, bu deneyin test döneminde en düşük RMSE'yi verdi. Hibrit ağ CNN'den daha düşük RMSE elde etti; ancak LSTM'yi geçmedi. Sonuçlar yalnızca tanımlanan tek saatlik tahmin, veri bölmesi ve hiperparametreler için geçerlidir.
 
