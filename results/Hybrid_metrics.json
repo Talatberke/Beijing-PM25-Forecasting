@@ -1,14 +1,22 @@
 {
   "model": "Hybrid",
-  "R2": 0.951478101615271,
-  "MAE": 12.129578907236224,
-  "RMSE": 20.531265255633024,
-  "MAPE": 23.240068591017565,
-  "test_loss": 0.052922431379556656,
+  "R2": 0.9515071277582967,
+  "MAE": 12.125616510038855,
+  "RMSE": 20.525123362872264,
+  "MAPE": 23.2196073338103,
+  "test_loss": 0.052890773370124745,
   "best_val_loss": 0.07616930221039632,
   "best_epoch": 15,
   "epochs_run": 22,
   "early_stopped": true,
   "parameters": 32193,
-  "seconds": 146.34
+  "seconds": 146.34,
+  "raw_R2": 0.9514781016003554,
+  "raw_MAE": 12.1295789135355,
+  "raw_RMSE": 20.531265258788856,
+  "raw_MAPE": 23.240068597779217,
+  "test_loss_raw": 0.05292243195973825,
+  "prediction_negative_count": 7,
+  "prediction_min_raw": -20.238564,
+  "clipping_applied": true
 }
