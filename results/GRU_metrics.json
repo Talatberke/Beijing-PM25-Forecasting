@@ -1,14 +1,22 @@
 {
   "model": "GRU",
-  "R2": 0.9516013546939048,
-  "MAE": 11.544844595819603,
-  "RMSE": 20.50517239065127,
-  "MAPE": 21.183936569824358,
-  "test_loss": 0.05278799682855606,
+  "R2": 0.951787353652797,
+  "MAE": 11.521771182826557,
+  "RMSE": 20.46573314547834,
+  "MAPE": 20.975307538629647,
+  "test_loss": 0.0525851333122503,
   "best_val_loss": 0.07002624418463738,
   "best_epoch": 23,
   "epochs_run": 30,
   "early_stopped": true,
   "parameters": 15617,
-  "seconds": 121.3
+  "seconds": 121.3,
+  "raw_R2": 0.9516013542164927,
+  "raw_MAE": 11.544844649082597,
+  "raw_RMSE": 20.505172491784606,
+  "raw_MAPE": 21.18393662555061,
+  "test_loss_raw": 0.052788001354042116,
+  "prediction_negative_count": 34,
+  "prediction_min_raw": -54.259514,
+  "clipping_applied": true
 }
