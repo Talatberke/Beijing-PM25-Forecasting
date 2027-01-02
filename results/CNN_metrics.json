@@ -1,14 +1,22 @@
 {
   "model": "CNN",
-  "R2": 0.9474326786820731,
-  "MAE": 12.50685083193628,
-  "RMSE": 21.370010990847913,
-  "MAPE": 24.433277225892304,
-  "test_loss": 0.057334739714860916,
+  "R2": 0.9474364328903724,
+  "MAE": 12.50446052891882,
+  "RMSE": 21.369247884577298,
+  "MAPE": 24.387072547266154,
+  "test_loss": 0.0573306464847793,
   "best_val_loss": 0.07245989699116041,
   "best_epoch": 6,
   "epochs_run": 13,
   "early_stopped": true,
   "parameters": 113729,
-  "seconds": 158.24
+  "seconds": 158.24,
+  "raw_R2": 0.9474326786590274,
+  "raw_MAE": 12.506850817076872,
+  "raw_RMSE": 21.370010995532436,
+  "raw_MAPE": 24.433277215636586,
+  "test_loss_raw": 0.05733474119375542,
+  "prediction_negative_count": 15,
+  "prediction_min_raw": -4.3125076,
+  "clipping_applied": true
 }
